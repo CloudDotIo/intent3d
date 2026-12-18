@@ -90,7 +90,7 @@ a = Analysis(
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
-    excludes=["tkinter", "matplotlib", "IPython", "jedi", "pytest", "mypy", "ruff"],
+    excludes=["tkinter", "pytest", "mypy", "ruff"],
     noarchive=False,
     optimize=0,
 )
