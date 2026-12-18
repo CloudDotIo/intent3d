@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 import os
@@ -13,6 +14,7 @@ from typing import Any
 from fastapi import FastAPI, HTTPException, Query, Request, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 
+from intent3d.preview.agent_bridge import AgentBridge, AgentBridgeError
 from intent3d.preview.importer import ImportAssetError, import_asset_bytes
 
 logger = logging.getLogger(__name__)
@@ -223,20 +225,29 @@ def _list_projects(export_dir: Path) -> list[dict[str, Any]]:
     return [_describe_project(export_dir, p) for p in glbs]
 
 
-def create_app(export_dir: Path | str | None = None) -> FastAPI:
-    """Create the FastAPI application serving the Zero-UI Studio Preview and Project Gallery."""
+def create_app(
+    export_dir: Path | str | None = None,
+    *,
+    agent_bridge: AgentBridge | None = None,
+) -> FastAPI:
+    """Create the FastAPI application serving Studio Preview, Gallery, and Antigravity Chat."""
     resolved_dir = Path(
         export_dir if export_dir is not None else os.environ.get("INTENT3D_EXPORT_DIR", "exports")
     )
     manager = ConnectionManager()
+    bridge = agent_bridge if agent_bridge is not None else AgentBridge(resolved_dir)
 
     studio = FastAPI(
         title="Intent3D Studio Preview",
-        description="Distraction-free studio viewer, project gallery, and import/export hub.",
-        version="0.2.0",
+        description=(
+            "Distraction-free studio viewer, project gallery, import/export, "
+            "and Antigravity Agent Chat."
+        ),
+        version="0.3.0",
     )
     studio.state.export_dir = resolved_dir
     studio.state.ws_manager = manager
+    studio.state.agent_bridge = bridge
 
     @studio.get("/", response_class=HTMLResponse)
     async def serve_viewer() -> HTMLResponse:
@@ -401,6 +412,133 @@ def create_app(export_dir: Path | str | None = None) -> FastAPI:
         project_info = _describe_project(resolved_dir, resolved_dir / f"{slug}.glb")
         return JSONResponse(
             content={"status": "ok", "project": project_info, "manifest": manifest},
+            headers=_NO_CACHE_HEADERS,
+        )
+
+    # ------------------------------------------------------------------
+    # Antigravity Agent Chat (Free personal Google Account via `agy` CLI)
+    # ------------------------------------------------------------------
+
+    @studio.get("/api/agent/status")
+    async def agent_status() -> JSONResponse:
+        """Report Antigravity CLI installation & Google Account login status."""
+        status_info = await asyncio.to_thread(bridge.check_status)
+        return JSONResponse(content=status_info, headers=_NO_CACHE_HEADERS)
+
+    @studio.post("/api/agent/login")
+    async def agent_login() -> JSONResponse:
+        """Trigger the official `agy login` browser OAuth flow for Free Google Account quota."""
+        try:
+            payload = await asyncio.to_thread(bridge.trigger_login)
+        except AgentBridgeError as exc:
+            raise HTTPException(
+                status_code=exc.status_code,
+                detail={"message": str(exc), "code": exc.code},
+            ) from exc
+        return JSONResponse(content=payload, headers=_NO_CACHE_HEADERS)
+
+    @studio.post("/api/agent/install")
+    async def agent_install() -> JSONResponse:
+        """Install the official Antigravity CLI (`agy`) when explicitly triggered by the user."""
+        try:
+            payload = await asyncio.to_thread(bridge.install_cli)
+        except AgentBridgeError as exc:
+            raise HTTPException(
+                status_code=exc.status_code,
+                detail={"message": str(exc), "code": exc.code},
+            ) from exc
+        return JSONResponse(content=payload, headers=_NO_CACHE_HEADERS)
+
+    @studio.post("/api/agent/reset")
+    async def agent_reset() -> JSONResponse:
+        """Start a fresh Antigravity chat conversation thread."""
+        payload = bridge.reset_session()
+        return JSONResponse(content=payload, headers=_NO_CACHE_HEADERS)
+
+    @studio.post("/api/agent/chat")
+    async def agent_chat(payload: dict[str, Any]) -> JSONResponse:
+        """Send an asset request to Antigravity, compile 3D CAD, auto-repair, and broadcast live."""
+        raw_message = payload.get("message")
+        if not isinstance(raw_message, str) or not raw_message.strip():
+            raise HTTPException(
+                status_code=400,
+                detail={
+                    "message": "Bitte gib eine Beschreibung für dein 3D-Modell ein.",
+                    "code": "empty_message",
+                },
+            )
+        active_slug = payload.get("active_project_slug")
+        active_slug_str = str(active_slug) if isinstance(active_slug, str) and active_slug else None
+        model = payload.get("model")
+        model_str = str(model).strip() if isinstance(model, str) and model.strip() else None
+
+        loop = asyncio.get_running_loop()
+
+        def _push_progress(phase: str, detail: str) -> None:
+            asyncio.run_coroutine_threadsafe(
+                manager.broadcast(
+                    {
+                        "event": "agent_progress",
+                        "phase": phase,
+                        "detail": detail,
+                        "timestamp": datetime.now(UTC).isoformat(),
+                    }
+                ),
+                loop,
+            )
+
+        try:
+            outcome = await asyncio.to_thread(
+                bridge.chat,
+                raw_message,
+                active_project_slug=active_slug_str,
+                model=model_str,
+                on_progress=_push_progress,
+            )
+        except AgentBridgeError as exc:
+            raise HTTPException(
+                status_code=exc.status_code,
+                detail={"message": str(exc), "code": exc.code},
+            ) from exc
+        except Exception as exc:
+            logger.exception("Unexpected error during /api/agent/chat")
+            raise HTTPException(
+                status_code=500,
+                detail={
+                    "message": f"Unerwarteter Fehler im Agent-Chat: {exc}",
+                    "code": "internal_error",
+                },
+            ) from exc
+
+        project_info: dict[str, Any] | None = None
+        if outcome.slug and (resolved_dir / f"{outcome.slug}.glb").is_file():
+            project_info = _describe_project(resolved_dir, resolved_dir / f"{outcome.slug}.glb")
+            reload_event: dict[str, Any] = {
+                "event": "reload",
+                "scene_name": outcome.scene_name or outcome.slug,
+                "slug": outcome.slug,
+                "timestamp": (
+                    outcome.manifest.get("timestamp")
+                    if isinstance(outcome.manifest, dict)
+                    else None
+                )
+                or datetime.now(UTC).isoformat(),
+                "source": "antigravity_agent",
+            }
+            await manager.broadcast(reload_event)
+
+        return JSONResponse(
+            content={
+                "status": "ok",
+                "conversation_id": outcome.conversation_id,
+                "reply": outcome.reply,
+                "code": outcome.code,
+                "project": project_info,
+                "report": outcome.report,
+                "repair_attempts": outcome.repair_attempts,
+                "compile_error": outcome.compile_error,
+                "usage": outcome.usage,
+            },
             headers=_NO_CACHE_HEADERS,
         )
 

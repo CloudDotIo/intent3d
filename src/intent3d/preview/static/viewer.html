@@ -76,7 +76,7 @@
       align-items: center;
       gap: 4px;
       padding: 4px;
-      max-width: calc(100vw - 170px);
+      max-width: calc(100vw - 320px);
     }
 
     .nav-icon-btn {
@@ -416,9 +416,411 @@
       font-size: 12px;
     }
 
+    .top-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .agent-toggle-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 13px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .agent-toggle-btn:hover { background: var(--surface-hover); }
+    .agent-toggle-btn.active {
+      background: var(--active-bg);
+      color: var(--active-text);
+      border-color: var(--active-bg);
+    }
+    .agent-toggle-btn svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2; }
+
+    .agent-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #d97706;
+      flex-shrink: 0;
+    }
+    .agent-dot.ready { background: #16a34a; box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.22); }
+    .agent-dot.busy { background: #2563eb; animation: pulseDot 1.1s ease-in-out infinite; }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.55; }
+    }
+
+    /* Collapsible Right-Side Antigravity Agent Chat Drawer */
+    .agent-drawer {
+      position: fixed;
+      top: 66px;
+      right: 20px;
+      bottom: 70px;
+      width: min(392px, calc(100vw - 32px));
+      z-index: 18;
+      display: flex;
+      flex-direction: column;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      box-shadow: 0 18px 46px rgba(15, 23, 42, 0.12);
+      overflow: hidden;
+      opacity: 0;
+      transform: translateX(18px) scale(0.985);
+      pointer-events: none;
+      transition: opacity 180ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .agent-drawer.open {
+      opacity: 1;
+      transform: translateX(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .agent-header {
+      padding: 13px 14px 11px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .agent-title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .agent-title-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+    }
+
+    .agent-subtitle {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .agent-header-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .mini-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.72);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 500;
+      padding: 5px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: background 120ms ease;
+    }
+    .mini-btn:hover:not(:disabled) { background: #fff; }
+    .mini-btn:disabled { opacity: 0.45; cursor: default; }
+
+    /* Free-Quota Onboarding / Auth Banner */
+    .agent-setup {
+      margin: 12px 12px 0;
+      padding: 12px 13px;
+      border-radius: 12px;
+      background: rgba(242, 244, 248, 0.9);
+      border: 1px solid var(--border);
+      display: none;
+      flex-direction: column;
+      gap: 9px;
+      flex-shrink: 0;
+    }
+    .agent-setup.visible { display: flex; }
+
+    .setup-title { font-size: 12.5px; font-weight: 650; color: var(--text); }
+    .setup-desc { font-size: 11.5px; color: var(--muted); line-height: 1.45; }
+
+    .setup-cmd-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(22, 24, 28, 0.06);
+      border-radius: 8px;
+      padding: 6px 8px;
+    }
+    .setup-cmd-box code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 10.5px;
+      color: var(--text);
+      overflow-x: auto;
+      white-space: nowrap;
+      flex: 1;
+      scrollbar-width: none;
+    }
+    .setup-cmd-box code::-webkit-scrollbar { display: none; }
+
+    .setup-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .primary-btn {
+      appearance: none;
+      border: none;
+      background: var(--active-bg);
+      color: var(--active-text);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: opacity 120ms ease, transform 120ms ease;
+    }
+    .primary-btn:hover:not(:disabled) { opacity: 0.9; }
+    .primary-btn:disabled { opacity: 0.5; cursor: progress; }
+
+    /* Chat Message List */
+    .agent-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      scroll-behavior: smooth;
+    }
+
+    .agent-welcome {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 6px 2px;
+    }
+
+    .welcome-text {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .prompt-chips {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .prompt-chip {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.78);
+      color: var(--text);
+      text-align: left;
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 8px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 120ms ease, border-color 120ms ease;
+    }
+    .prompt-chip:hover {
+      background: #fff;
+      border-color: rgba(22, 24, 28, 0.22);
+    }
+
+    .chat-msg {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-width: 92%;
+    }
+    .chat-msg.user { align-self: flex-end; }
+    .chat-msg.assistant { align-self: flex-start; max-width: 96%; }
+
+    .msg-bubble {
+      padding: 9px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      line-height: 1.48;
+      word-break: break-word;
+    }
+    .chat-msg.user .msg-bubble {
+      background: var(--active-bg);
+      color: var(--active-text);
+      border-bottom-right-radius: 4px;
+    }
+    .chat-msg.assistant .msg-bubble {
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+    }
+    .chat-msg.assistant.error .msg-bubble {
+      background: var(--err-bg);
+      border-color: rgba(185, 28, 28, 0.22);
+      color: var(--err);
+    }
+
+    .msg-bubble code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      background: rgba(22, 24, 28, 0.07);
+      padding: 1px 4px;
+      border-radius: 4px;
+    }
+
+    .asset-result-card {
+      padding: 9px 10px;
+      border-radius: 10px;
+      background: rgba(242, 244, 248, 0.9);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .asset-result-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .asset-result-name { font-size: 12px; font-weight: 650; }
+    .asset-result-meta { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+    .asset-result-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .code-details {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .code-details summary {
+      cursor: pointer;
+      user-select: none;
+      font-weight: 500;
+      padding: 2px 0;
+    }
+    .code-details pre {
+      margin-top: 6px;
+      padding: 8px;
+      border-radius: 8px;
+      background: #16181c;
+      color: #e5e7eb;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 10.5px;
+      line-height: 1.4;
+      max-height: 180px;
+      overflow: auto;
+      white-space: pre;
+    }
+
+    .agent-progress {
+      margin: 0 12px 8px;
+      padding: 8px 11px;
+      border-radius: 10px;
+      background: rgba(37, 99, 235, 0.08);
+      border: 1px solid rgba(37, 99, 235, 0.18);
+      color: #1d4ed8;
+      font-size: 11.5px;
+      font-weight: 500;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .agent-progress.visible { display: flex; }
+
+    .agent-composer {
+      padding: 10px 12px 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: flex-end;
+      gap: 7px;
+      background: rgba(255, 255, 255, 0.6);
+      flex-shrink: 0;
+    }
+
+    .agent-input {
+      flex: 1;
+      resize: none;
+      min-height: 36px;
+      max-height: 112px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      line-height: 1.4;
+      outline: none;
+      transition: border-color 120ms ease;
+    }
+    .agent-input:focus { border-color: rgba(22, 24, 28, 0.38); }
+    .agent-input:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .send-btn {
+      appearance: none;
+      border: none;
+      background: var(--active-bg);
+      color: var(--active-text);
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: opacity 120ms ease;
+    }
+    .send-btn:hover:not(:disabled) { opacity: 0.88; }
+    .send-btn:disabled { opacity: 0.35; cursor: default; }
+    .send-btn svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2; }
+
     @media (max-width: 720px) {
       .camera-nav { display: none; }
-      .project-switcher { max-width: calc(100vw - 135px); }
+      .project-switcher { max-width: calc(100vw - 230px); }
+      .agent-drawer { right: 12px; left: 12px; width: auto; bottom: 14px; }
     }
   </style>
   <script type="importmap">
@@ -462,14 +864,85 @@
       </button>
     </div>
 
-    <input type="file" id="import-input" accept=".glb,.stl,.step,.stp,.py" hidden />
-    <button type="button" class="hud-card import-btn" id="import-btn" title="Import .glb, .stl, .step, or Intent3D .py scene">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M12 16V4m0 0l-4 4m4-4l4 4M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke-linecap="round" stroke-linejoin="round" />
-      </svg>
-      <span>Import</span>
-    </button>
+    <div class="top-actions">
+      <input type="file" id="import-input" accept=".glb,.stl,.step,.stp,.py" hidden />
+      <button type="button" class="hud-card import-btn" id="import-btn" title="Import .glb, .stl, .step, or Intent3D .py scene">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 16V4m0 0l-4 4m4-4l4 4M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span>Import</span>
+      </button>
+
+      <button type="button" class="hud-card agent-toggle-btn" id="agent-toggle-btn" aria-expanded="false" aria-controls="agent-drawer" title="Antigravity Agent Chat öffnen/schließen (C)">
+        <span class="agent-dot" id="agent-toggle-dot"></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M21 12a8.5 8.5 0 0 1-8.5 8.5c-1.4 0-2.7-.3-3.9-.9L3 21l1.4-5.1A8.5 8.5 0 1 1 21 12z" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span>Antigravity Chat</span>
+      </button>
+    </div>
   </nav>
+
+  <!-- Collapsible Right-Side Antigravity Agent Chat Drawer (Free Google Account Quota) -->
+  <section class="agent-drawer" id="agent-drawer" aria-label="Antigravity Agent Chat" aria-hidden="true">
+    <header class="agent-header">
+      <div class="agent-title-wrap">
+        <div class="agent-title-row">
+          <span class="agent-dot" id="agent-header-dot"></span>
+          <span>Antigravity Agent</span>
+        </div>
+        <div class="agent-subtitle" id="agent-subtitle">Prüfe Antigravity-Verbindung…</div>
+      </div>
+      <div class="agent-header-actions">
+        <button type="button" class="mini-btn" id="agent-reset-btn" title="Neue Unterhaltung starten">Neu</button>
+        <button type="button" class="nav-icon-btn" id="agent-close-btn" title="Chat schließen (Esc)" aria-label="Chat schließen">
+          <svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="agent-setup" id="agent-setup"></div>
+
+    <div class="agent-messages" id="agent-messages" aria-live="polite">
+      <div class="agent-welcome" id="agent-welcome">
+        <p class="welcome-text">
+          Beschreibe einfach auf Deutsch oder Englisch ein 3D-Asset. Antigravity konstruiert das B-Rep CAD-Modell mit deinem <strong>kostenlosen Free-Kontingent</strong>, prüft Stabilität &amp; Kollisionen automatisch und lädt es direkt hier in den Viewer.
+        </p>
+        <div class="prompt-chips">
+          <button type="button" class="prompt-chip" data-prompt="Bau mir eine skandinavische Tischlampe mit Sockel aus Eichenholz, Messing-Stab und weißem Keramik-Schirm.">
+            Skandinavische Tischlampe aus Eiche &amp; Messing
+          </button>
+          <button type="button" class="prompt-chip" data-prompt="Konstruiere einen minimalistischen Beistelltisch (55cm hoch) mit runder Walnuss-Platte und 4 leicht ausgestellten mattschwarzen Metallbeinen.">
+            Minimalistischer Beistelltisch (Walnuss &amp; Metall)
+          </button>
+          <button type="button" class="prompt-chip" data-prompt="Erstelle eine klassische Espressotasse mit Henkel und passender Untertasse aus weißer Keramik.">
+            Espressotasse mit Untertasse aus Keramik
+          </button>
+          <button type="button" class="prompt-chip" data-prompt="Bau eine Hand-Kaffeemühle aus gebürstetem Edelstahl, dunklem Walnussholz-Knauf und Messing-Kurbel.">
+            Hand-Kaffeemühle aus Edelstahl &amp; Walnuss
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="agent-progress" id="agent-progress" role="status">
+      <span class="agent-dot busy"></span>
+      <span id="agent-progress-text">Antigravity arbeitet…</span>
+    </div>
+
+    <form class="agent-composer" id="agent-form">
+      <textarea
+        class="agent-input"
+        id="agent-input"
+        rows="1"
+        placeholder="Beschreibe dein 3D-Asset oder eine Änderung… (Enter = Senden)"
+        aria-label="Nachricht an Antigravity Agent"
+      ></textarea>
+      <button type="submit" class="send-btn" id="agent-send-btn" title="Senden (Enter)" aria-label="Senden">
+        <svg viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" stroke-linecap="round" stroke-linejoin="round" /></svg>
+      </button>
+    </form>
+  </section>
 
   <!-- Bottom-Left: Live Status + Dimensions + Scale Toggle + Export -->
   <aside class="studio-hud" aria-label="Studio Status and Export">
@@ -1039,9 +1512,452 @@
       });
     });
 
+    // --- Antigravity Agent Chat Controller (Free Google Account Quota via `agy` CLI) ---
+    const agentToggleBtn = document.getElementById('agent-toggle-btn');
+    const agentToggleDot = document.getElementById('agent-toggle-dot');
+    const agentDrawer = document.getElementById('agent-drawer');
+    const agentHeaderDot = document.getElementById('agent-header-dot');
+    const agentSubtitle = document.getElementById('agent-subtitle');
+    const agentResetBtn = document.getElementById('agent-reset-btn');
+    const agentCloseBtn = document.getElementById('agent-close-btn');
+    const agentSetupEl = document.getElementById('agent-setup');
+    const agentMessagesEl = document.getElementById('agent-messages');
+    const agentWelcomeEl = document.getElementById('agent-welcome');
+    const agentProgressEl = document.getElementById('agent-progress');
+    const agentProgressTextEl = document.getElementById('agent-progress-text');
+    const agentForm = document.getElementById('agent-form');
+    const agentInput = document.getElementById('agent-input');
+    const agentSendBtn = document.getElementById('agent-send-btn');
+
+    let agentOpen = false;
+    let agentBusy = false;
+    let agentStatus = null;
+    let loginPollTimer = null;
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatInlineMarkdown(text) {
+      return escapeHtml(text)
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/`([^`]+)`/g, '<code>$1</code>')
+        .replace(/\n/g, '<br />');
+    }
+
+    function setAgentOpen(open) {
+      agentOpen = open;
+      agentDrawer.classList.toggle('open', open);
+      agentDrawer.setAttribute('aria-hidden', String(!open));
+      agentToggleBtn.classList.toggle('active', open);
+      agentToggleBtn.setAttribute('aria-expanded', String(open));
+      if (open) {
+        fetchAgentStatus();
+        if (agentStatus?.ready) {
+          setTimeout(() => agentInput.focus(), 180);
+        }
+      }
+    }
+
+    function setAgentProgress(visible, text = '') {
+      agentProgressEl.classList.toggle('visible', visible);
+      if (text) agentProgressTextEl.textContent = text;
+      updateAgentDots();
+    }
+
+    function updateAgentDots() {
+      const cls = agentBusy ? 'busy' : agentStatus?.ready ? 'ready' : '';
+      agentToggleDot.className = `agent-dot ${cls}`.trim();
+      agentHeaderDot.className = `agent-dot ${cls}`.trim();
+    }
+
+    function updateComposerState() {
+      const ready = Boolean(agentStatus?.ready);
+      agentInput.disabled = agentBusy || !ready;
+      agentSendBtn.disabled = agentBusy || !ready || !agentInput.value.trim();
+      agentResetBtn.disabled = agentBusy;
+      if (!agentStatus) {
+        agentInput.placeholder = 'Prüfe Antigravity-Verbindung…';
+      } else if (!agentStatus.installed) {
+        agentInput.placeholder = 'Zuerst oben die Antigravity CLI installieren…';
+      } else if (!agentStatus.logged_in) {
+        agentInput.placeholder = 'Zuerst oben mit deinem Google-Konto anmelden…';
+      } else {
+        agentInput.placeholder = 'Beschreibe dein 3D-Asset oder eine Änderung… (Enter = Senden)';
+      }
+    }
+
+    function stopLoginPoll() {
+      if (loginPollTimer) {
+        clearInterval(loginPollTimer);
+        loginPollTimer = null;
+      }
+    }
+
+    function renderAgentSetup() {
+      agentSetupEl.innerHTML = '';
+      if (!agentStatus || agentStatus.ready) {
+        agentSetupEl.classList.remove('visible');
+        return;
+      }
+      agentSetupEl.classList.add('visible');
+
+      const title = document.createElement('div');
+      title.className = 'setup-title';
+      const desc = document.createElement('div');
+      desc.className = 'setup-desc';
+      const actions = document.createElement('div');
+      actions.className = 'setup-actions';
+
+      if (!agentStatus.installed) {
+        title.textContent = '1. Antigravity CLI verbinden (kostenlos)';
+        desc.textContent =
+          'Um direkt hier über dein kostenloses Google Antigravity Free-Kontingent (ohne API-Key oder Zusatzkauf) zu chatten, wird einmalig die offizielle Antigravity CLI (agy) benötigt.';
+
+        const installBtn = document.createElement('button');
+        installBtn.type = 'button';
+        installBtn.className = 'primary-btn';
+        installBtn.textContent = 'Antigravity CLI installieren';
+        installBtn.addEventListener('click', async () => {
+          installBtn.disabled = true;
+          installBtn.textContent = 'Installiere agy CLI…';
+          try {
+            const res = await fetch('/api/agent/install', { method: 'POST' });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.detail?.message || data.detail || 'Installation fehlgeschlagen');
+            showToast('Antigravity CLI erfolgreich installiert!');
+            await fetchAgentStatus();
+          } catch (err) {
+            showToast(err.message || 'Installation fehlgeschlagen', true);
+            installBtn.disabled = false;
+            installBtn.textContent = 'Antigravity CLI installieren';
+          }
+        });
+
+        const refreshBtn = document.createElement('button');
+        refreshBtn.type = 'button';
+        refreshBtn.className = 'mini-btn';
+        refreshBtn.textContent = 'Neu prüfen';
+        refreshBtn.addEventListener('click', () => fetchAgentStatus(true));
+
+        actions.appendChild(installBtn);
+        actions.appendChild(refreshBtn);
+
+        const cmdBox = document.createElement('div');
+        cmdBox.className = 'setup-cmd-box';
+        const codeEl = document.createElement('code');
+        codeEl.textContent = agentStatus.install_command || 'irm https://antigravity.google/cli/install.ps1 | iex';
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.className = 'mini-btn';
+        copyBtn.textContent = 'Kopieren';
+        copyBtn.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(codeEl.textContent);
+            showToast('Installationsbefehl kopiert');
+          } catch (_) {
+            showToast('Bitte Befehl manuell markieren & kopieren');
+          }
+        });
+        cmdBox.appendChild(codeEl);
+        cmdBox.appendChild(copyBtn);
+
+        agentSetupEl.appendChild(title);
+        agentSetupEl.appendChild(desc);
+        agentSetupEl.appendChild(actions);
+        agentSetupEl.appendChild(cmdBox);
+      } else if (!agentStatus.logged_in) {
+        title.textContent = '2. Mit Google anmelden (Free-Kontingent)';
+        desc.textContent =
+          'Antigravity CLI wurde gefunden! Melde dich einmalig mit deinem persönlichen Google-Konto an, um dein kostenloses wöchentliches Antigravity Free-Kontingent ohne Zusatzkosten zu nutzen.';
+
+        const loginBtn = document.createElement('button');
+        loginBtn.type = 'button';
+        loginBtn.className = 'primary-btn';
+        loginBtn.textContent = 'Mit Google anmelden (Free)';
+        loginBtn.addEventListener('click', async () => {
+          loginBtn.disabled = true;
+          loginBtn.textContent = 'Browser öffnet Anmeldung…';
+          try {
+            const res = await fetch('/api/agent/login', { method: 'POST' });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.detail?.message || data.detail || 'Anmeldung fehlgeschlagen');
+            if (data.status === 'already_logged_in') {
+              await fetchAgentStatus();
+              return;
+            }
+            showToast('Google-Anmeldung im Browser gestartet…');
+            loginBtn.textContent = 'Warte auf Browser-Anmeldung…';
+            stopLoginPoll();
+            let polls = 0;
+            loginPollTimer = setInterval(async () => {
+              polls += 1;
+              await fetchAgentStatus();
+              if (agentStatus?.logged_in || polls > 60) {
+                stopLoginPoll();
+                if (agentStatus?.logged_in) {
+                  showToast('Antigravity Free-Konto verbunden!');
+                }
+              }
+            }, 2000);
+          } catch (err) {
+            showToast(err.message || 'Anmeldung fehlgeschlagen', true);
+            loginBtn.disabled = false;
+            loginBtn.textContent = 'Mit Google anmelden (Free)';
+          }
+        });
+
+        const refreshBtn = document.createElement('button');
+        refreshBtn.type = 'button';
+        refreshBtn.className = 'mini-btn';
+        refreshBtn.textContent = 'Status prüfen';
+        refreshBtn.addEventListener('click', () => fetchAgentStatus(true));
+
+        actions.appendChild(loginBtn);
+        actions.appendChild(refreshBtn);
+
+        agentSetupEl.appendChild(title);
+        agentSetupEl.appendChild(desc);
+        agentSetupEl.appendChild(actions);
+      }
+    }
+
+    async function fetchAgentStatus(notify = false) {
+      try {
+        const res = await fetch(`/api/agent/status?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) return;
+        agentStatus = await res.json();
+        if (agentStatus.ready) {
+          stopLoginPoll();
+          const ver = agentStatus.version ? ` · ${agentStatus.version}` : '';
+          agentSubtitle.textContent = `Free-Kontingent aktiv (Google-Konto)${ver}`;
+        } else if (agentStatus.installed) {
+          agentSubtitle.textContent = 'Antigravity CLI erkannt · Anmeldung erforderlich';
+        } else {
+          agentSubtitle.textContent = 'Antigravity CLI noch nicht eingerichtet';
+        }
+        updateAgentDots();
+        renderAgentSetup();
+        updateComposerState();
+        if (notify) {
+          showToast(agentStatus.ready ? 'Antigravity verbunden!' : agentStatus.auth_detail || 'Status aktualisiert');
+        }
+      } catch (_) {
+        agentSubtitle.textContent = 'Agent-Status nicht erreichbar';
+      }
+    }
+
+    function appendChatMessage(role, content, opts = {}) {
+      if (agentWelcomeEl) agentWelcomeEl.style.display = 'none';
+      const wrapper = document.createElement('div');
+      wrapper.className = `chat-msg ${role}${opts.isError ? ' error' : ''}`;
+
+      const bubble = document.createElement('div');
+      bubble.className = 'msg-bubble';
+      if (role === 'user') {
+        bubble.textContent = content;
+      } else {
+        bubble.innerHTML = formatInlineMarkdown(content);
+      }
+      wrapper.appendChild(bubble);
+
+      if (opts.project) {
+        const proj = opts.project;
+        const rep = opts.report || {};
+        const card = document.createElement('div');
+        card.className = 'asset-result-card';
+
+        const top = document.createElement('div');
+        top.className = 'asset-result-top';
+        const nameEl = document.createElement('span');
+        nameEl.className = 'asset-result-name';
+        nameEl.textContent = proj.scene_name || proj.slug;
+
+        const badge = document.createElement('span');
+        const ok = proj.is_stable !== false && (proj.floating_count || 0) === 0 && (proj.collision_count || 0) === 0;
+        badge.className = `badge ${ok ? 'ok' : 'warn'}`;
+        badge.textContent = ok
+          ? (opts.repairAttempts > 0 ? `Stable · Repair ×${opts.repairAttempts}` : 'Stable')
+          : 'Check nötig';
+        top.appendChild(nameEl);
+        top.appendChild(badge);
+        card.appendChild(top);
+
+        const bb = rep.overall_bbox_m || proj.overall_bbox_m;
+        if (bb) {
+          const meta = document.createElement('div');
+          meta.className = 'asset-result-meta';
+          const dims = `${formatDim(bb.width || 0)} × ${formatDim(bb.depth || 0)} × ${formatDim(bb.height || 0)}`;
+          const parts = proj.part_count ? ` · ${proj.part_count} Teile` : '';
+          meta.textContent = `${dims}${parts}`;
+          card.appendChild(meta);
+        }
+
+        const actRow = document.createElement('div');
+        actRow.className = 'asset-result-actions';
+        const viewBtn = document.createElement('button');
+        viewBtn.type = 'button';
+        viewBtn.className = 'mini-btn';
+        viewBtn.textContent = 'Im Viewer zeigen';
+        viewBtn.addEventListener('click', () => refreshProjectList(proj.slug, true));
+        actRow.appendChild(viewBtn);
+
+        const enc = encodeURIComponent(proj.slug);
+        for (const [label, ext, enabled] of [
+          ['GLB', 'glb', proj.has_glb],
+          ['STL', 'stl', proj.has_stl],
+          ['STEP', 'step', proj.has_step],
+        ]) {
+          if (!enabled) continue;
+          const a = document.createElement('a');
+          a.className = 'mini-btn';
+          a.style.textDecoration = 'none';
+          a.href = `/api/projects/${enc}/model.${ext}?download=1`;
+          a.download = '';
+          a.textContent = label;
+          actRow.appendChild(a);
+        }
+        card.appendChild(actRow);
+        wrapper.appendChild(card);
+      }
+
+      if (opts.compileError) {
+        const errNote = document.createElement('div');
+        errNote.className = 'asset-result-card';
+        errNote.style.borderColor = 'rgba(185, 28, 28, 0.28)';
+        errNote.style.color = 'var(--err)';
+        errNote.style.fontSize = '11px';
+        errNote.textContent = `CAD-Hinweis: ${opts.compileError}`;
+        wrapper.appendChild(errNote);
+      }
+
+      if (opts.code) {
+        const det = document.createElement('details');
+        det.className = 'code-details';
+        const sum = document.createElement('summary');
+        sum.textContent = 'Intent3D Python-Code anzeigen';
+        const pre = document.createElement('pre');
+        pre.textContent = opts.code;
+        det.appendChild(sum);
+        det.appendChild(pre);
+        wrapper.appendChild(det);
+      }
+
+      agentMessagesEl.appendChild(wrapper);
+      agentMessagesEl.scrollTop = agentMessagesEl.scrollHeight;
+    }
+
+    async function sendAgentMessage(rawText) {
+      const text = rawText.trim();
+      if (!text || agentBusy) return;
+      if (!agentStatus?.ready) {
+        showToast('Bitte verbinde zuerst dein kostenloses Antigravity-Konto im Chat-Panel.', true);
+        return;
+      }
+
+      appendChatMessage('user', text);
+      agentInput.value = '';
+      agentInput.style.height = 'auto';
+      agentBusy = true;
+      updateComposerState();
+      setAgentProgress(true, 'Antigravity entwirft dein 3D-Modell…');
+
+      try {
+        const res = await fetch('/api/agent/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            message: text,
+            active_project_slug: activeSlug,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          const msg = data.detail?.message || data.detail || `Fehler (${res.status})`;
+          appendChatMessage('assistant', msg, { isError: true });
+          if (res.status === 401 || data.detail?.code === 'auth_required') {
+            await fetchAgentStatus();
+          }
+          return;
+        }
+        appendChatMessage('assistant', data.reply || 'Fertig!', {
+          project: data.project,
+          report: data.report,
+          code: data.code,
+          repairAttempts: data.repair_attempts || 0,
+          compileError: data.compile_error,
+        });
+        if (data.project?.slug) {
+          showToast(`Neu erstellt: "${data.project.scene_name || data.project.slug}"`);
+          await refreshProjectList(data.project.slug, true);
+        }
+      } catch (err) {
+        appendChatMessage('assistant', err.message || 'Verbindung zum Studio-Server fehlgeschlagen.', {
+          isError: true,
+        });
+      } finally {
+        agentBusy = false;
+        setAgentProgress(false);
+        updateComposerState();
+        agentInput.focus();
+      }
+    }
+
+    agentToggleBtn.addEventListener('click', () => setAgentOpen(!agentOpen));
+    agentCloseBtn.addEventListener('click', () => setAgentOpen(false));
+
+    agentResetBtn.addEventListener('click', async () => {
+      if (agentBusy) return;
+      try {
+        await fetch('/api/agent/reset', { method: 'POST' });
+      } catch (_) {}
+      agentMessagesEl.querySelectorAll('.chat-msg').forEach((el) => el.remove());
+      if (agentWelcomeEl) agentWelcomeEl.style.display = 'flex';
+      showToast('Neue Antigravity-Unterhaltung gestartet');
+    });
+
+    agentForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      sendAgentMessage(agentInput.value);
+    });
+
+    agentInput.addEventListener('input', () => {
+      agentInput.style.height = 'auto';
+      agentInput.style.height = `${Math.min(agentInput.scrollHeight, 112)}px`;
+      updateComposerState();
+    });
+
+    agentInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendAgentMessage(agentInput.value);
+      }
+    });
+
+    document.querySelectorAll('.prompt-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const promptText = chip.dataset.prompt || chip.textContent.trim();
+        if (agentStatus?.ready) {
+          sendAgentMessage(promptText);
+        } else {
+          agentInput.value = promptText;
+          showToast('Bitte melde dich oben zuerst mit deinem kostenlosen Google-Konto an.');
+        }
+      });
+    });
+
     window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && agentOpen) {
+        setAgentOpen(false);
+        return;
+      }
       if (e.target && ['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
-      if (e.key === 's' || e.key === 'S') setScaleVisible(!scaleGroup.visible);
+      if (e.key === 'c' || e.key === 'C') setAgentOpen(!agentOpen);
+      else if (e.key === 's' || e.key === 'S') setScaleVisible(!scaleGroup.visible);
       else if ((e.key === 'r' || e.key === 'R' || e.key === '1') && lastBBox) frameCameraToBox(lastBBox, 'iso', true);
       else if (e.key === '2' && lastBBox) frameCameraToBox(lastBBox, 'front', true);
       else if (e.key === '3' && lastBBox) frameCameraToBox(lastBBox, 'side', true);
@@ -1051,7 +1967,7 @@
       else if (e.key === 'ArrowRight') stepProject(1);
     });
 
-    // --- WebSocket Live Reload ---
+    // --- WebSocket Live Reload & Agent Live Progress ---
     let ws = null;
     function connectWebSocket() {
       const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
@@ -1066,6 +1982,12 @@
             refreshProjectList(msg.slug || null, true);
           } else if (msg.event === 'connected' && msg.timestamp && msg.timestamp !== lastBuildTimestamp) {
             refreshProjectList(msg.slug || null, true);
+          } else if (msg.event === 'agent_progress' && agentBusy) {
+            if (msg.phase === 'done' || msg.phase === 'error') {
+              setAgentProgress(false);
+            } else if (msg.detail) {
+              setAgentProgress(true, msg.detail);
+            }
           }
         } catch (_) {}
       });
@@ -1099,6 +2021,7 @@
 
     connectWebSocket();
     refreshProjectList(null, true);
+    fetchAgentStatus();
     requestAnimationFrame(animate);
   </script>
 </body>

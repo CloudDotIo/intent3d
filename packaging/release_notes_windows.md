@@ -14,3 +14,6 @@ Einfach herunterladen und per **Doppelklick** starten — **kein Python und kein
 - **Import per Button oder Drag & Drop** für `.glb`, `.stl`, `.step`/`.stp` und Intent3D-`.py`-Szenenskripte (kompletter `build123d` / OpenCASCADE CAD-Kern ist eingebaut).
 - **Export** jedes Projekts als **`.GLB`**, **`.STL`** und **`.STEP`**.
 - **Kamera-Navigation** (`3/4`, `Front`, `Side`, `Top`, `Orbit`-Drehteller) und **Maßstabs-Toggle** (`10cm`-Raster + `1,75m`-Mensch-Silhouette).
+
+## v0.2.0
+- Neu: Antigravity Chat im Studio (nutzt `agy` CLI mit deinem Google-Free-Kontingent), inkl. Auto-Reparatur bei Physik-/Kompilierfehlern.

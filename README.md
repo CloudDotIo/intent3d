@@ -45,3 +45,14 @@ uvicorn intent3d.preview.server:app --host 127.0.0.1 --port 8765
 - **Modifiers**: `.shell(thickness, open_face)`, `.union`/`.subtract`/`.intersect` (`+`, `-`, `&`, with automatic `manifold3d` fallback), `.cut_hole(...)`, `.fillet(...)`, `.chamfer(...)`, `.mirror(axis)`, `.linear_array(count, spacing, axis)`, `.radial_array(count, radius, axis)`.
 - **Sockets**: `center`, `top`, `bottom`, `front`, `back`, `left`, `right`, all 12 edge anchors (`top_back`, `bottom_front`, ...), all 8 corners, `part.bottom_corner(quadrant, inset)`, `part.top_corner(...)`, `part.surface(face, u, v, offset)`, and `part.add_socket(...)`.
 - **Constraints**: `scene.ground(...)`, `scene.dock(src, dst, offset, align_normal=False)`, `scene.align(...)`, `scene.fit_between(part, sock_a, sock_b)`, `scene.place_on(...)`, `scene.stack(...)`, `scene.add_corner_legs(...)`.
+
+## Antigravity Chat (Free-Kontingent, kein API-Key)
+
+Im Studio öffnet der Button **Antigravity Chat** (Taste `C`) einen Agent-Chat. Du beschreibst ein Asset, der Agent schreibt Intent3D-Code, Studio kompiliert, zeigt und exportiert es (GLB/STL/STEP).
+
+Einmalig einrichten:
+
+1. `agy` installieren: `irm https://antigravity.google/cli/install.ps1 | iex` (Windows) bzw. `curl -fsSL https://antigravity.google/cli/install.sh | bash`
+2. Im Chat auf "Mit Google anmelden" klicken (oder `agy login`).
+
+Es wird dein persönliches Antigravity-Kontingent (Free-Plan) genutzt – keine Zusatzkäufe, kein API-Key. Python ist nicht nötig.

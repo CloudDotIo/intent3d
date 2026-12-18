@@ -95,37 +95,46 @@ def _open_browser_when_ready(host: str, port: int, timeout_s: float = 12.0) -> N
 
 
 def run_compile_script(script_path: Path, out_dir: Path, default_name: str) -> int:
-    """Compile an Intent3D Python scene script into out_dir (used by Studio .py import)."""
+    """Compile an Intent3D Python scene script into out_dir (used by Studio .py import & agent)."""
     from intent3d.dsl import Scene
 
     out_dir.mkdir(parents=True, exist_ok=True)
     latest_p = out_dir / "latest.json"
     before_ts = latest_p.stat().st_mtime_ns if latest_p.exists() else 0
 
+    def _discover_scene(ns: dict[str, object]) -> Scene | None:
+        scenes = [v for v in ns.values() if isinstance(v, Scene)]
+        if scenes:
+            return scenes[-1]
+        for key, val in ns.items():
+            if callable(val) and (key == "build_scene" or key.startswith("build_")):
+                cand = val()
+                if isinstance(cand, Scene):
+                    return cand
+        return None
+
     prev_cwd = Path.cwd()
     try:
         os.chdir(str(out_dir.resolve().parent))
-        ns = runpy.run_path(str(script_path), run_name="__main__")
+        ns = runpy.run_path(str(script_path), run_name="intent3d_script")
+        target = _discover_scene(ns)
+        if target is None:
+            ns_main = runpy.run_path(str(script_path), run_name="__main__")
+            after_ts = latest_p.stat().st_mtime_ns if latest_p.exists() else 0
+            if after_ts > before_ts:
+                return 0
+            target = _discover_scene(ns_main)
     finally:
         os.chdir(str(prev_cwd))
 
     after_ts = latest_p.stat().st_mtime_ns if latest_p.exists() else 0
     if after_ts <= before_ts:
-        scenes = [v for v in ns.values() if isinstance(v, Scene)]
-        if not scenes:
-            for k, v in ns.items():
-                if callable(v) and k.startswith("build_"):
-                    cand = v()
-                    if isinstance(cand, Scene):
-                        scenes.append(cand)
-                        break
-        if not scenes:
+        if target is None:
             print(
                 "Error: No Intent3D Scene instance or build_*() factory found in script.",
                 file=sys.stderr,
             )
             return 1
-        target = scenes[-1]
         if not target.name or target.name == "model":
             target.name = default_name
         target.compile(output_dir=out_dir, notify_preview=False)
@@ -179,9 +188,14 @@ def run_self_test() -> int:
         import_asset_bytes(imp_dir, "selftest_py.py", py_bytes)
         assert (imp_dir / "selftest_py.glb").is_file()
 
-        print("[self-test] Verifying FastAPI app initialization...")
+        print("[self-test] Verifying FastAPI app & Antigravity agent bridge...")
+        from intent3d.preview.agent_bridge import build_intent3d_system_prompt
+
         app = create_app(export_dir=imp_dir)
         assert app.title == "Intent3D Studio Preview"
+        status_snapshot = app.state.agent_bridge.check_status()
+        assert "installed" in status_snapshot and "install_command" in status_snapshot
+        assert "ZERO WORLD COORDINATES" in build_intent3d_system_prompt()
 
     print("[self-test] ALL CHECKS PASSED!")
     return 0
@@ -192,7 +206,9 @@ def main(argv: list[str] | None = None) -> int:
     multiprocessing.freeze_support()
     parser = argparse.ArgumentParser(
         prog="Intent3D-Studio",
-        description="Intent3D Studio — Standalone 3D Preview, Project Gallery, and Import/Export.",
+        description=(
+            "Intent3D Studio — Standalone 3D Preview, Project Gallery, and Antigravity Chat."
+        ),
     )
     parser.add_argument("--host", default="127.0.0.1", help="Bind host (default 127.0.0.1)")
     parser.add_argument("--port", type=int, default=8765, help="Preferred port (default 8765)")
@@ -235,6 +251,7 @@ def main(argv: list[str] | None = None) -> int:
     print(f"  Projekte-Ordner : {export_dir.resolve()}")
     if seeded > 0:
         print(f"  Starter-Modelle : {seeded} Dateien eingerichtet")
+    print("  Antigravity Chat: Oben rechts im Browser (Free Google-Konto)")
     print("  Import          : .glb, .stl, .step/.stp, .py per Drag & Drop")
     print("  Beenden         : Dieses Fenster schliessen (oder Strg+C)")
     print("=" * 62)
