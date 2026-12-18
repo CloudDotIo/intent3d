@@ -10,7 +10,11 @@
 4. **Zero-UV Procedural Material Baker & Exporter (`intent3d.materials`, `intent3d.exporter`)** — 33 curated PBR presets with procedural tileable textures, crease-aware Triplanar UVs, assembly-wide Vertex-AO & Curvature shading (`COLOR_0`), exporting `.glb` (Y-up), watertight `.stl`, colored `.step` CAD assembly, and `<name>_report.json`.
 5. **Zero-UI Studio Preview (`intent3d.preview`)** — Distraction-free FastAPI + WebSocket + Three.js (`RoomEnvironment`) live studio viewer with exactly 3 corner overlays (Live Status & Physics Badge, 10cm/1.75m Scale Toggle, GLB/STL/STEP Downloads).
 
-## Quickstart
+## Windows Standalone App (No Python Needed)
+
+Download **`Intent3D-Studio-Windows.exe`** from [GitHub Releases](https://github.com/CloudDotIo/intent3d/releases) and double-click it — the bundled CAD compiler (`build123d` / OpenCASCADE), starter projects (`espresso_machine`, `lounge_chair`, `architect_lamp`), and Three.js Studio open automatically in your browser.
+
+## Developer Quickstart (Python 3.11+)
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate

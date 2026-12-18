@@ -360,45 +360,31 @@ def _import_python_scene(export_dir: Path, slug: str, data: bytes) -> dict[str, 
     except UnicodeDecodeError as exc:
         raise ImportAssetError("Python scene script must be UTF-8 encoded.") from exc
 
-    runner_code = """
-import runpy, sys
-from pathlib import Path
-from intent3d.dsl import Scene
-
-script_path = Path(sys.argv[1])
-out_dir = Path(sys.argv[2])
-default_name = sys.argv[3]
-
-latest_p = out_dir / "latest.json"
-before_ts = latest_p.stat().st_mtime_ns if latest_p.exists() else 0
-ns = runpy.run_path(str(script_path), run_name="__main__")
-after_ts = latest_p.stat().st_mtime_ns if latest_p.exists() else 0
-
-if after_ts <= before_ts:
-    scenes = [v for v in ns.values() if isinstance(v, Scene)]
-    if not scenes:
-        for k, v in ns.items():
-            if callable(v) and k.startswith("build_"):
-                cand = v()
-                if isinstance(cand, Scene):
-                    scenes.append(cand)
-                    break
-    if not scenes:
-        raise RuntimeError("No Intent3D Scene instance or build_*() factory found in script.")
-    target = scenes[-1]
-    if not target.name or target.name == "model":
-        target.name = default_name
-    target.compile(output_dir=out_dir, notify_preview=False)
-"""
     with tempfile.TemporaryDirectory() as tmpdir:
-        tmp_path = Path(tmpdir)
-        script_file = tmp_path / f"{slug}.py"
-        runner_file = tmp_path / "_runner.py"
+        script_file = Path(tmpdir) / f"{slug}.py"
         script_file.write_text(source_text, encoding="utf-8")
-        runner_file.write_text(runner_code, encoding="utf-8")
+
+        if getattr(sys, "frozen", False):
+            cmd = [
+                sys.executable,
+                "--compile-script",
+                str(script_file),
+                str(export_dir.resolve()),
+                slug,
+            ]
+        else:
+            cmd = [
+                sys.executable,
+                "-m",
+                "intent3d.launcher",
+                "--compile-script",
+                str(script_file),
+                str(export_dir.resolve()),
+                slug,
+            ]
 
         proc = subprocess.run(
-            [sys.executable, str(runner_file), str(script_file), str(export_dir.resolve()), slug],
+            cmd,
             cwd=str(export_dir.resolve().parent),
             capture_output=True,
             text=True,

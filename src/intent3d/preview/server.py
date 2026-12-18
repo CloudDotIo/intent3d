@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import sys
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -22,6 +23,18 @@ _NO_CACHE_HEADERS = {
     "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
     "Pragma": "no-cache",
 }
+
+
+def _resolve_viewer_html() -> Path:
+    """Resolve viewer.html both in normal Python installs and PyInstaller bundles."""
+    if _VIEWER_HTML.is_file():
+        return _VIEWER_HTML
+    meipass = getattr(sys, "_MEIPASS", None)
+    if isinstance(meipass, str) and meipass:
+        bundled = Path(meipass) / "intent3d" / "preview" / "static" / "viewer.html"
+        if bundled.is_file():
+            return bundled
+    return _VIEWER_HTML
 
 
 class ConnectionManager:
@@ -228,10 +241,11 @@ def create_app(export_dir: Path | str | None = None) -> FastAPI:
     @studio.get("/", response_class=HTMLResponse)
     async def serve_viewer() -> HTMLResponse:
         """Serve the single-file Three.js Studio Preview & Project Gallery."""
-        if not _VIEWER_HTML.is_file():
+        viewer_path = _resolve_viewer_html()
+        if not viewer_path.is_file():
             raise HTTPException(status_code=500, detail="viewer.html not found in package.")
         return HTMLResponse(
-            content=_VIEWER_HTML.read_text(encoding="utf-8"),
+            content=viewer_path.read_text(encoding="utf-8"),
             headers=_NO_CACHE_HEADERS,
         )
 

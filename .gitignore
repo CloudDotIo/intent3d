@@ -12,3 +12,6 @@ exports/
 *.stl
 *.step
 *.stp
+packaging/starter_exports/
+packaging/intent3d.ico
+
