@@ -17,3 +17,6 @@ Einfach herunterladen und per **Doppelklick** starten — **kein Python und kein
 
 ## v0.2.0
 - Neu: Antigravity Chat im Studio (nutzt `agy` CLI mit deinem Google-Free-Kontingent), inkl. Auto-Reparatur bei Physik-/Kompilierfehlern.
+
+## v0.2.1
+- Chat zeigt angemeldetes Google-Konto (falls agy die E-Mail ausgibt) und die in dieser Sitzung verbrauchten Tokens.

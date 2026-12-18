@@ -491,3 +491,26 @@ class TestAntigravityAgentBridge:
         assert r2.response == "Echo:Hallo 2"
         assert r1.usage["total_tokens"] == 42
         assert len(deltas) == 2
+
+
+def test_agent_account_email_and_session_usage(tmp_path: Path) -> None:
+    from intent3d.preview.agent_bridge import AgentBridge, extract_email
+
+    assert extract_email("Signed in as jane.doe@gmail.com (Free)") == "jane.doe@gmail.com"
+    assert extract_email("Angemeldet") is None
+
+    bridge = AgentBridge(
+        tmp_path,
+        agy_finder=lambda: "/fake/agy",
+        status_checker=lambda _p: (True, "Logged in as jane.doe@gmail.com"),
+        version_checker=lambda _p: "agy 1.0",
+    )
+    st = bridge.check_status()
+    assert st["account_email"] == "jane.doe@gmail.com"
+    assert st["session_usage"]["requests"] == 0
+    bridge._record_usage({"total_tokens": 500, "input_tokens": 320, "output_tokens": 180})
+    bridge._record_usage({"total_tokens": 100})
+    usage = bridge.check_status()["session_usage"]
+    assert usage["total_tokens"] == 600
+    assert usage["requests"] == 2
+    assert bridge.check_status()["quota_remaining"] is None

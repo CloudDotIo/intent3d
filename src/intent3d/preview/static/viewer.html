@@ -448,6 +448,11 @@
     }
     .agent-toggle-btn svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2; }
 
+    .agent-account {
+      margin-top: 4px; font-size: 11px; line-height: 1.45; color: #475569;
+      background: rgba(15, 23, 42, 0.05); border-radius: 8px; padding: 6px 8px;
+    }
+    .agent-account b { color: #0f172a; font-weight: 600; }
     .agent-dot {
       width: 7px;
       height: 7px;
@@ -892,6 +897,7 @@
           <span>Antigravity Agent</span>
         </div>
         <div class="agent-subtitle" id="agent-subtitle">Prüfe Antigravity-Verbindung…</div>
+        <div class="agent-account" id="agent-account" hidden></div>
       </div>
       <div class="agent-header-actions">
         <button type="button" class="mini-btn" id="agent-reset-btn" title="Neue Unterhaltung starten">Neu</button>
@@ -1518,6 +1524,7 @@
     const agentDrawer = document.getElementById('agent-drawer');
     const agentHeaderDot = document.getElementById('agent-header-dot');
     const agentSubtitle = document.getElementById('agent-subtitle');
+    const agentAccountEl = document.getElementById('agent-account');
     const agentResetBtn = document.getElementById('agent-reset-btn');
     const agentCloseBtn = document.getElementById('agent-close-btn');
     const agentSetupEl = document.getElementById('agent-setup');
@@ -1726,6 +1733,30 @@
       }
     }
 
+    function renderAgentAccount() {
+      const st = agentStatus;
+      if (!st || !st.ready) {
+        agentAccountEl.hidden = true;
+        return;
+      }
+      const fmt = (n) => Number(n || 0).toLocaleString('de-DE');
+      const u = st.session_usage || {};
+      agentAccountEl.innerHTML = '';
+      const l1 = document.createElement('div');
+      l1.append('Konto: ');
+      const b = document.createElement('b');
+      b.textContent = st.account_email || 'angemeldet (E-Mail von agy nicht ausgegeben)';
+      l1.appendChild(b);
+      const l2 = document.createElement('div');
+      l2.textContent = u.requests
+        ? `Diese Sitzung: ${fmt(u.total_tokens)} Tokens in ${u.requests} Anfrage(n)`
+        : 'Diese Sitzung: noch keine Tokens verbraucht';
+      const l3 = document.createElement('div');
+      l3.textContent = 'Restkontingent: liefert agy nicht — im Terminal mit /usage in agy abrufbar.';
+      agentAccountEl.append(l1, l2, l3);
+      agentAccountEl.hidden = false;
+    }
+
     async function fetchAgentStatus(notify = false) {
       try {
         const res = await fetch(`/api/agent/status?t=${Date.now()}`, { cache: 'no-store' });
@@ -1740,6 +1771,7 @@
         } else {
           agentSubtitle.textContent = 'Antigravity CLI noch nicht eingerichtet';
         }
+        renderAgentAccount();
         updateAgentDots();
         renderAgentSetup();
         updateComposerState();

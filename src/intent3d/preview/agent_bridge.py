@@ -258,6 +258,15 @@ _CODE_FENCE_RE = re.compile(
 )
 
 
+_EMAIL_RE = re.compile(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}")
+
+
+def extract_email(text: str | None) -> str | None:
+    """Pull a Google account e-mail out of `agy login --status` output, if it prints one."""
+    m = _EMAIL_RE.search(text or "")
+    return m.group(0) if m else None
+
+
 def extract_python_code(text: str) -> str | None:
     """Extract the primary Intent3D Python script from a fenced Markdown response."""
     matches = [m.group(1).strip() for m in _CODE_FENCE_RE.finditer(text) if m.group(1).strip()]
@@ -538,6 +547,9 @@ class AgentBridge:
         self.last_slug: str | None = None
         self.last_scene_name: str | None = None
         self.messages: list[dict[str, Any]] = []
+        # Tokens consumed by this Studio process (remaining quota is not exposed by agy headless)
+        self.session_usage: dict[str, int] = {}
+        self.session_requests: int = 0
 
     @staticmethod
     def _default_check_login(agy_path: str) -> tuple[bool, str]:
@@ -616,6 +628,9 @@ class AgentBridge:
                 "install_command": install_cmd,
                 "install_command_cmd": WINDOWS_INSTALL_CMD,
                 "auth_detail": "Antigravity CLI (agy) ist noch nicht installiert.",
+                "account_email": None,
+                "session_usage": self._usage_summary(),
+                "quota_remaining": None,
                 "quota_note": (
                     "Nutzt dein kostenloses persönliches Antigravity-Konto "
                     "(wöchentliches Free-Kontingent, kein API-Key nötig)."
@@ -641,6 +656,9 @@ class AgentBridge:
             "install_command": install_cmd,
             "install_command_cmd": WINDOWS_INSTALL_CMD,
             "auth_detail": detail,
+            "account_email": extract_email(detail) if logged_in else None,
+            "session_usage": self._usage_summary(),
+            "quota_remaining": None,
             "quota_note": (
                 "Verbunden mit deinem Antigravity Free-Kontingent "
                 "(persönliches Google-Konto, ohne Zusatzkosten)."
@@ -782,6 +800,38 @@ class AgentBridge:
         return manifest, report
 
     def chat(
+        self,
+        message: str,
+        *,
+        active_project_slug: str | None = None,
+        model: str | None = None,
+        on_progress: ProgressCallback | None = None,
+    ) -> AgentChatOutcome:
+        """Send a request to Antigravity CLI and track token usage of this Studio session."""
+        outcome = self._chat_impl(
+            message,
+            active_project_slug=active_project_slug,
+            model=model,
+            on_progress=on_progress,
+        )
+        self._record_usage(outcome.usage)
+        return outcome
+
+    def _record_usage(self, usage: dict[str, Any] | None) -> None:
+        if not usage:
+            return
+        with self._lock:
+            self.session_requests += 1
+            for key in ("input_tokens", "output_tokens", "thinking_tokens", "total_tokens"):
+                val = usage.get(key)
+                if isinstance(val, (int, float)):
+                    self.session_usage[key] = self.session_usage.get(key, 0) + int(val)
+
+    def _usage_summary(self) -> dict[str, Any]:
+        with self._lock:
+            return {**self.session_usage, "requests": self.session_requests}
+
+    def _chat_impl(
         self,
         message: str,
         *,
