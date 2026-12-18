@@ -45,6 +45,7 @@ if STARTER_DIR.is_dir():
 for pkg in (
     "intent3d",
     "build123d",
+    "nanocct",
     "OCP",
     "cadquery_ocp_proxy",
     "ocp_gordon",

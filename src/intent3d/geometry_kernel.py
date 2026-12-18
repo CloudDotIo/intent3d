@@ -12,8 +12,6 @@ import build123d as b3d
 import manifold3d
 import numpy as np
 import trimesh
-from OCP.BRepBuilderAPI import BRepBuilderAPI_GTransform
-from OCP.gp import gp_GTrsf, gp_Mat, gp_XYZ
 
 logger = logging.getLogger(__name__)
 
@@ -991,19 +989,9 @@ class Shape:
 
         cx, cy, cz = self.bbox.center
         if self._brep is not None:
-            centered = self._brep.moved(b3d.Location((-cx, -cy, -cz)))
-            if abs(sx - sy) < 1e-9 and abs(sy - sz) < 1e-9:
-                scaled = centered.scale(sx)
-            else:
-                gtrsf = gp_GTrsf()
-                gtrsf.SetVectorialPart(gp_Mat(sx, 0.0, 0.0, 0.0, sy, 0.0, 0.0, 0.0, sz))
-                gtrsf.SetTranslationPart(gp_XYZ(0.0, 0.0, 0.0))
-                builder = BRepBuilderAPI_GTransform(centered.wrapped, gtrsf, True)
-                scaled_shape = b3d.Shape.cast(builder.Shape())
-                scaled = _extract_brep(scaled_shape, "scale")
-            restored = scaled.moved(b3d.Location((cx, cy, cz)))
+            scaled = b3d.scale(self._brep, by=(sx, sy, sz), about=(cx, cy, cz))
             return Shape(
-                _extract_brep(restored, "scale"),
+                _extract_brep(scaled, "scale"),
                 history=self._history + (f"scale({sx:.4f},{sy:.4f},{sz:.4f})",),
             )
         assert self._mesh_override is not None
@@ -1025,23 +1013,7 @@ class Shape:
         if mat.shape != (4, 4):
             raise GeometryError("Transform matrix must be 4x4.", operation="apply_matrix")
         if self._brep is not None:
-            gtrsf = gp_GTrsf()
-            gtrsf.SetVectorialPart(
-                gp_Mat(
-                    float(mat[0, 0]),
-                    float(mat[0, 1]),
-                    float(mat[0, 2]),
-                    float(mat[1, 0]),
-                    float(mat[1, 1]),
-                    float(mat[1, 2]),
-                    float(mat[2, 0]),
-                    float(mat[2, 1]),
-                    float(mat[2, 2]),
-                )
-            )
-            gtrsf.SetTranslationPart(gp_XYZ(float(mat[0, 3]), float(mat[1, 3]), float(mat[2, 3])))
-            builder = BRepBuilderAPI_GTransform(self._brep.wrapped, gtrsf, True)
-            transformed = b3d.Shape.cast(builder.Shape())
+            transformed = self._brep.transform_geometry(b3d.Matrix(mat.tolist()))
             return Shape(
                 _extract_brep(transformed, "apply_matrix"),
                 history=self._history + ("apply_matrix",),
